@@ -960,10 +960,22 @@
         else if (bibtexModal.classList.contains("open")) closeBibtex();
       });
     </script>
-  <!-- YouTube Video Modal -->
+
     <dialog id="researchVideoModal">
         <button id="closeResearchVideo"
-                aria-label="Close video">&times;</button>
+                type="button"
+                aria-label="Close video">
+            <svg width="20"
+                 height="20"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 aria-hidden="true">
+                <path d="M6 6L18 18M18 6L6 18"/>
+            </svg>
+        </button>
     
         <iframe
             id="researchVideoPlayer"
@@ -977,13 +989,14 @@
     <style>
     #researchVideoModal {
         position: fixed;
-        width: min(90vw, 1000px, 150vh);
-        max-width: 95vw;
+        width: min(calc(100vw - 100px), 1000px, 150vh);
+        max-width: none;
+        max-height: none;
         padding: 0;
         border: none;
         border-radius: 12px;
-        background: #000;
-        overflow: hidden;
+        background: transparent;
+        overflow: visible;
         box-shadow: 0 15px 60px rgba(0,0,0,0.35);
     }
     
@@ -997,26 +1010,58 @@
         width: 100%;
         aspect-ratio: 16 / 9;
         border: none;
+        border-radius: 12px;
+        background: #000;
     }
     
     #closeResearchVideo {
         position: absolute;
-        top: 12px;
-        right: 12px;
+        top: -42px;
+        right: -42px;
+    
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    
         width: 36px;
         height: 36px;
+        padding: 0;
+        box-sizing: border-box;
+    
         border: none;
         border-radius: 50%;
         background: rgba(0,0,0,0.65);
-        color: white;
-        font-size: 26px;
-        line-height: 1;
+        color: #fff;
+    
         cursor: pointer;
         z-index: 10;
+        transition: background 0.2s ease;
+    }
+    
+    #closeResearchVideo svg {
+        display: block;
+        flex-shrink: 0;
     }
     
     #closeResearchVideo:hover {
         background: rgba(80,80,80,0.9);
+    }
+    
+    @media screen and (max-width: 700px) {
+        #researchVideoModal {
+            width: 92vw;
+        }
+    
+        #closeResearchVideo {
+            top: -46px;
+            right: 0;
+        }
+    }
+    
+    @media screen and (max-height: 640px) {
+        #researchVideoModal {
+            max-width: calc((100dvh - 110px) * 16 / 9);
+        }
     }
     </style>
     
