@@ -781,6 +781,7 @@
                 <a href="https://vcc.tech/research/2026/SiZeUp" target="_blank">[Project Page]</a>
                 <a href="https://doi.org/10.1145/3829340.3842244" target="_blank">[Paper]</a>
                 <button type="button" class="bibtex-link" data-bibtex-id="bibtex-SiZeUp" data-paper-title="SiZeUp">[Bibtex]</button>
+                <a href="https://youtu.be/8I_ZO1TxYpA" onclick="openResearchVideo('8I_ZO1TxYpA'); return false;"> [Demo] </a>
               </div>
             </div>
           </div>
@@ -958,6 +959,91 @@
         if (imageModal.classList.contains("open")) closeImagePreview();
         else if (bibtexModal.classList.contains("open")) closeBibtex();
       });
+    </script>
+  <!-- YouTube Video Modal -->
+    <dialog id="researchVideoModal">
+        <button id="closeResearchVideo"
+                aria-label="Close video">&times;</button>
+    
+        <iframe
+            id="researchVideoPlayer"
+            title="Research Video"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+        </iframe>
+    </dialog>
+    
+    <style>
+    #researchVideoModal {
+        position: fixed;
+        width: min(90vw, 1000px, 150vh);
+        max-width: 95vw;
+        padding: 0;
+        border: none;
+        border-radius: 12px;
+        background: #000;
+        overflow: hidden;
+        box-shadow: 0 15px 60px rgba(0,0,0,0.35);
+    }
+    
+    #researchVideoModal::backdrop {
+        background: rgba(0,0,0,0.75);
+        backdrop-filter: blur(5px);
+    }
+    
+    #researchVideoPlayer {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        border: none;
+    }
+    
+    #closeResearchVideo {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(0,0,0,0.65);
+        color: white;
+        font-size: 26px;
+        line-height: 1;
+        cursor: pointer;
+        z-index: 10;
+    }
+    
+    #closeResearchVideo:hover {
+        background: rgba(80,80,80,0.9);
+    }
+    </style>
+    
+    <script>
+    const videoDialog = document.getElementById('researchVideoModal');
+    const researchPlayer = document.getElementById('researchVideoPlayer');
+    
+    function openResearchVideo(videoId) {
+        researchPlayer.src =
+            'https://www.youtube.com/embed/' +
+            videoId + '?autoplay=1&rel=0&playsinline=1';
+    
+        videoDialog.showModal();
+    }
+    
+    document.getElementById('closeResearchVideo')
+        .addEventListener('click', () => videoDialog.close());
+    
+    videoDialog.addEventListener('click', function(event) {
+        if (event.target === videoDialog) {
+            videoDialog.close();
+        }
+    });
+    
+    videoDialog.addEventListener('close', function() {
+        researchPlayer.src = 'about:blank';
+    });
     </script>
   </body>
 </html>
