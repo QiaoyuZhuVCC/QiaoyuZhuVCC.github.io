@@ -525,8 +525,8 @@
       }
 
       #demo-modal {
-        width: min(960px, calc(100vw - 48px), calc((100vh - 56px) * 16 / 9));
-        width: min(960px, calc(100vw - 48px), calc((100dvh - 56px) * 16 / 9));
+        width: min(960px, calc(100vw - 48px), calc((100vh - 128px) * 16 / 9));
+        width: min(960px, calc(100vw - 48px), calc((100dvh - 128px) * 16 / 9));
         max-width: none;
         max-height: none;
         padding: 0;
@@ -534,6 +534,18 @@
         border: 0;
         background: #000;
         box-shadow: 0 10px 40px rgba(0, 0, 0, .4);
+      }
+
+      #demo-modal,
+      #demo-player {
+        border-radius: 12px;
+      }
+
+      #demo-modal .demo-close {
+        top: auto;
+        right: 0;
+        bottom: calc(100% + 12px);
+        box-sizing: border-box;
       }
 
       #demo-modal::backdrop {
