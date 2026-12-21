@@ -301,7 +301,7 @@
         font-size: 16px;
       }
 
-      .demo-link,
+      .video-link,
       .publication-links a,
       .bibtex-link {
         position: relative;
@@ -317,13 +317,13 @@
         cursor: pointer;
       }
 
-      .demo-link:hover,
+      .video-link:hover,
       .publication-links a:hover,
       .bibtex-link:hover {
         border-bottom: none;
       }
 
-      .demo-link::after,
+      .video-link::after,
       .publication-links a::after,
       .bibtex-link::after {
         content: "";
@@ -335,7 +335,7 @@
         pointer-events: none;
       }
 
-      .demo-link:hover::after,
+      .video-link:hover::after,
       .publication-links a:hover::after,
       .bibtex-link:hover::after {
         border-bottom-color: #999;
@@ -383,7 +383,7 @@
         cursor: zoom-out;
       }
 
-      .demo-close,
+      .video-close,
       .image-modal-close {
         position: absolute;
         top: -18px;
@@ -402,7 +402,7 @@
         cursor: pointer;
       }
 
-      .demo-close:hover,
+      .video-close:hover,
       .image-modal-close:hover {
         background: rgba(0, 0, 0, .75);
       }
@@ -520,11 +520,11 @@
         height: 40px;
       }
 
-      .publication-links:has(.demo-link) {
+      .publication-links:has(.video-link) {
         flex-wrap: wrap;
       }
 
-      #demo-modal {
+      #video-modal {
         width: min(960px, calc(100vw - 48px), calc((100vh - 128px) * 16 / 9));
         width: min(960px, calc(100vw - 48px), calc((100dvh - 128px) * 16 / 9));
         max-width: none;
@@ -536,22 +536,22 @@
         box-shadow: 0 10px 40px rgba(0, 0, 0, .4);
       }
 
-      #demo-modal,
-      #demo-player {
+      #video-modal,
+      #video-player {
         border-radius: 12px;
       }
 
-      #demo-modal .demo-close {
+      #video-modal .video-close {
         top: -32px;
         right: -38px;
         box-sizing: border-box;
       }
 
-      #demo-modal::backdrop {
+      #video-modal::backdrop {
         background: rgba(0, 0, 0, .78);
       }
 
-      #demo-player {
+      #video-player {
         display: block;
         width: 100%;
         aspect-ratio: 16 / 9;
@@ -824,7 +824,7 @@
               <div class="publication-links">
                 <a href="https://vcc.tech/research/2026/SiZeUp" target="_blank">[Project Page]</a>
                 <a href="https://doi.org/10.1145/3829340.3842244" target="_blank">[Paper]</a>
-                <button type="button" class="demo-link" data-demo-id="1lePYNNSnnB3M2fkfRielROpb59HL1pZu" aria-haspopup="dialog" aria-controls="demo-modal">[Demo]</button>
+                <button type="button" class="video-link" data-video-id="1lePYNNSnnB3M2fkfRielROpb59HL1pZu" aria-haspopup="dialog" aria-controls="video-modal">[Video]</button>
                 <button type="button" class="bibtex-link" data-bibtex-id="bibtex-SiZeUp" data-paper-title="SiZeUp">[Bibtex]</button>
               </div>
             </div>
@@ -898,9 +898,9 @@
       </div>
     </div>
 
-    <dialog id="demo-modal" aria-label="SiZeUp video">
-      <button type="button" class="demo-close" aria-label="Close video" autofocus>×</button>
-      <iframe id="demo-player" title="SiZeUp video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    <dialog id="video-modal" aria-label="SiZeUp video">
+      <button type="button" class="video-close" aria-label="Close video" autofocus>×</button>
+      <iframe id="video-player" title="SiZeUp video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
     </dialog>
 
     <script>
@@ -1009,34 +1009,34 @@
         else if (bibtexModal.classList.contains("open")) closeBibtex();
       });
 
-      const demoModal = document.getElementById("demo-modal");
-      const demoPlayer = document.getElementById("demo-player");
-      const demoCloseButton = document.querySelector(".demo-close");
+      const videoModal = document.getElementById("video-modal");
+      const videoPlayer = document.getElementById("video-player");
+      const videoCloseButton = document.querySelector(".video-close");
 
-      function openDemo(button) {
-        const videoId = button.dataset.demoId;
-        if (!videoId || demoModal.open) return;
+      function openvideo(button) {
+        const videoId = button.dataset.videoId;
+        if (!videoId || videoModal.open) return;
         lockPageScroll();
-        demoModal.showModal();
-        demoPlayer.src = "https://drive.google.com/file/d/" + videoId + "/preview?autoplay=1";
+        videoModal.showModal();
+        videoPlayer.src = "https://drive.google.com/file/d/" + videoId + "/preview?autoplay=1";
       }
 
-      function closeDemo() {
-        demoModal.close();
+      function closevideo() {
+        videoModal.close();
       }
 
-      document.querySelectorAll(".demo-link").forEach(button =>
-        button.addEventListener("click", () => openDemo(button))
+      document.querySelectorAll(".video-link").forEach(button =>
+        button.addEventListener("click", () => openvideo(button))
       );
 
-      demoCloseButton.addEventListener("click", closeDemo);
+      videoCloseButton.addEventListener("click", closevideo);
 
-      demoModal.addEventListener("click", event => {
-        if (event.target === demoModal) closeDemo();
+      videoModal.addEventListener("click", event => {
+        if (event.target === videoModal) closevideo();
       });
 
-      demoModal.addEventListener("close", () => {
-        demoPlayer.removeAttribute("src");
+      videoModal.addEventListener("close", () => {
+        videoPlayer.removeAttribute("src");
         unlockPageScroll();
       });
     </script>
