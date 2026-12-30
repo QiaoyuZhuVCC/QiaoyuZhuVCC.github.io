@@ -170,3 +170,39 @@ document.getElementById("copy-button").addEventListener("click", async () => {
   }
   copyStatus.textContent = "Copied!";
 });
+
+// Measure the desktop layout synchronously, including when printing from a narrow window.
+(() => {
+  const root = document.documentElement;
+  const layout = document.querySelector(".layout");
+  const paper = document.createElement("style");
+  document.head.append(paper);
+
+  const destinations = new Map();
+  window.addEventListener("beforeprint", () => {
+    // Suppress PDF annotations without changing the visible text or colors.
+    for (const link of layout.querySelectorAll("a[href]")) {
+      destinations.set(link, link.getAttribute("href"));
+      link.removeAttribute("href");
+    }
+    root.classList.add("pdf-mode");
+    // Align the widest profile line to the left margin using the current font.
+    const profile = layout.querySelector(".profile");
+    const range = document.createRange();
+    range.selectNodeContents(profile.querySelector("div"));
+    const lines = [...range.getClientRects()].filter(r => r.width > 0 && r.width < profile.clientWidth);
+    const left = Math.min(profile.querySelector(".portrait").getBoundingClientRect().left,
+      ...lines.map(r => r.left));
+    layout.style.setProperty("--profile-shift", Math.round(layout.getBoundingClientRect().left - left) + "px");
+    const width = Math.round(root.getBoundingClientRect().width);
+    const height = Math.ceil(layout.getBoundingClientRect().height) + 1;
+    paper.textContent = `@page { size: ${width}px ${height}px; margin: 0; }`;
+  });
+  window.addEventListener("afterprint", () => {
+    root.classList.remove("pdf-mode");
+    for (const [link, href] of destinations) link.setAttribute("href", href);
+    layout.style.removeProperty("--profile-shift");
+    destinations.clear();
+    paper.textContent = "";
+  });
+})();
