@@ -171,38 +171,45 @@ document.getElementById("copy-button").addEventListener("click", async () => {
   copyStatus.textContent = "Copied!";
 });
 
-// Measure the desktop layout synchronously, including when printing from a narrow window.
+// Measure and print a separate copy. Leave the live page, scroll and links intact.
 (() => {
-  const root = document.documentElement;
-  const layout = document.querySelector(".layout");
+  const layout = document.querySelector("body > .layout");
+  const copy = document.createElement("div");
+  copy.className = "pdf-copy";
   const paper = document.createElement("style");
-  document.head.append(paper);
+  paper.media = "print";
 
-  const destinations = new Map();
+  function cleanup() {
+    copy.remove();
+    copy.replaceChildren();
+    paper.remove();
+  }
+
   window.addEventListener("beforeprint", () => {
-    // Suppress PDF annotations without changing the visible text or colors.
-    for (const link of layout.querySelectorAll("a[href]")) {
-      destinations.set(link, link.getAttribute("href"));
-      link.removeAttribute("href");
+    cleanup();
+    const sheet = layout.cloneNode(true);
+    for (const el of sheet.querySelectorAll("[id]")) el.id = "pdf-" + el.id;
+    for (const el of sheet.querySelectorAll("[aria-labelledby]")) {
+      el.setAttribute("aria-labelledby", el.getAttribute("aria-labelledby")
+        .split(/\s+/).map(id => "pdf-" + id).join(" "));
     }
-    root.classList.add("pdf-mode");
+    for (const a of sheet.querySelectorAll("a[href]")) a.removeAttribute("href");
+    for (const canvas of sheet.querySelectorAll(".publication-teaser canvas")) canvas.remove();
+    for (const image of sheet.querySelectorAll("img")) image.loading = "eager";
+    copy.append(sheet);
+    document.body.append(copy);
+
     // Align the widest profile line to the left margin using the current font.
-    const profile = layout.querySelector(".profile");
+    const profile = sheet.querySelector(".profile");
     const range = document.createRange();
     range.selectNodeContents(profile.querySelector("div"));
     const lines = [...range.getClientRects()].filter(r => r.width > 0 && r.width < profile.clientWidth);
     const left = Math.min(profile.querySelector(".portrait").getBoundingClientRect().left,
       ...lines.map(r => r.left));
-    layout.style.setProperty("--profile-shift", Math.round(layout.getBoundingClientRect().left - left) + "px");
-    const width = Math.round(root.getBoundingClientRect().width);
-    const height = Math.ceil(layout.getBoundingClientRect().height) + 1;
-    paper.textContent = `@page { size: ${width}px ${height}px; margin: 0; }`;
+    sheet.style.setProperty("--profile-shift", Math.round(sheet.getBoundingClientRect().left - left) + "px");
+    const height = Math.ceil(sheet.getBoundingClientRect().height) + 1;
+    paper.textContent = `@page { size: 1300px ${height}px; margin: 0; }`;
+    document.head.append(paper);
   });
-  window.addEventListener("afterprint", () => {
-    root.classList.remove("pdf-mode");
-    for (const [link, href] of destinations) link.setAttribute("href", href);
-    layout.style.removeProperty("--profile-shift");
-    destinations.clear();
-    paper.textContent = "";
-  });
+  window.addEventListener("afterprint", cleanup);
 })();

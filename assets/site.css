@@ -194,11 +194,11 @@ section + section h2::after {
   background: var(--line);
 }
 
-#about {
+#about, #pdf-about {
   text-wrap: pretty;
 }
 
-#about > p {
+#about > p, #pdf-about > p {
   font-size: 17px;
 }
 
@@ -540,38 +540,38 @@ dialog > .dialog-close:hover {
 }
 
 @media screen and (max-height: 580px), screen and (max-width: 960px) {
-  :where(html:not(.pdf-mode)) .profile {
+  :where(body > .layout) .profile {
     position: static;
   }
 }
 
 @media screen and (max-width: 1200px) {
-  :where(html:not(.pdf-mode)) .layout {
+  body > .layout {
     column-gap: 36px;
   }
 
-  :where(html:not(.pdf-mode)) .publication-venue {
+  :where(body > .layout) .publication-venue {
     display: block;
     align-self: center;
   }
 
-  :where(html:not(.pdf-mode)) .pub-badge {
+  :where(body > .layout) .pub-badge {
     margin-right: 3px;
   }
 
-  :where(html:not(.pdf-mode)) #video-modal .dialog-close {
+  #video-modal .dialog-close {
     top: -48px;
     right: 0;
   }
 }
 
 @media screen and (max-width: 960px) {
-  :where(html:not(.pdf-mode)) .layout {
+  body > .layout {
     display: block;
     max-width: 874px;
   }
 
-  :where(html:not(.pdf-mode)) .profile {
+  :where(body > .layout) .profile {
     display: flex;
     align-items: center;
     gap: 28px;
@@ -580,96 +580,96 @@ dialog > .dialog-close:hover {
     text-align: left;
   }
 
-  :where(html:not(.pdf-mode)) .portrait {
+  :where(body > .layout) .portrait {
     width: 128px;
     margin: 0;
   }
 
-  :where(html:not(.pdf-mode)) .role {
+  :where(body > .layout) .role {
     margin: 4px 0 0;
   }
 
-  :where(html:not(.pdf-mode)) .location {
+  :where(body > .layout) .location {
     display: none;
   }
 
-  :where(html:not(.pdf-mode)) .profile-links {
+  :where(body > .layout) .profile-links {
     justify-content: flex-start;
     margin: 5px 0 0 -7px;
   }
 }
 
 @media screen and (max-width: 700px) {
-  :root:where(:not(.pdf-mode)) {
+  :root {
     --nav-height: 54px;
     --anchor-offset: 72px;
   }
 
-  :where(html:not(.pdf-mode)) .layout {
+  body > .layout {
     width: 90%;
   }
 
-  :where(html:not(.pdf-mode)) .profile {
+  :where(body > .layout) .profile {
     gap: 16px;
     padding-top: 22px;
     font-size: 14px;
   }
 
-  :where(html:not(.pdf-mode)) .portrait {
+  :where(body > .layout) .portrait {
     width: clamp(72px, 22vw, 100px);
   }
 
-  :where(html:not(.pdf-mode)) h1 {
+  :where(body > .layout) h1 {
     font-size: 24px;
   }
 
-  :where(html:not(.pdf-mode)) .chinese-name {
+  :where(body > .layout) .chinese-name {
     margin-top: 2px;
     font-size: 15px;
   }
 
-  :where(html:not(.pdf-mode)) .role, :where(html:not(.pdf-mode)) #about > p {
+  :where(body > .layout) .role, :where(body > .layout) #about > p {
     font-size: 16px;
   }
 
-  :where(html:not(.pdf-mode)) .section-nav {
+  :where(body > .layout) .section-nav {
     gap: clamp(8px, 10vw - 24px, 24px);
     font-size: clamp(14px, 3.9vw, 16px);
   }
 
-  :where(html:not(.pdf-mode)) main {
+  :where(body > .layout) main {
     padding-top: 22px;
   }
 
-  :where(html:not(.pdf-mode)) section + section {
+  :where(body > .layout) section + section {
     margin-top: 28px;
   }
 
-  :where(html:not(.pdf-mode)) h2 {
+  :where(body > .layout) h2 {
     gap: 10px;
     margin-bottom: 14px;
     font-size: 23px;
   }
 
-  :where(html:not(.pdf-mode)) .education li {
+  :where(body > .layout) .education li {
     column-gap: 12px;
   }
 
-  :where(html:not(.pdf-mode)) .education p {
+  :where(body > .layout) .education p {
     grid-column: 2 / -1;
   }
 
-  :where(html:not(.pdf-mode)) .publication-item {
+  :where(body > .layout) .publication-item {
     flex-direction: column;
     gap: 15px;
   }
 
-  :where(html:not(.pdf-mode)) .publication-teaser {
+  :where(body > .layout) .publication-teaser {
     width: min(300px, 100%);
     aspect-ratio: auto;
   }
 
-  :where(html:not(.pdf-mode)) .publication-content {
+  :where(body > .layout) .publication-content {
     width: 100%;
     grid-auto-rows: auto;
     gap: 8px;
@@ -677,25 +677,25 @@ dialog > .dialog-close:hover {
 }
 
 @media screen and (max-width: 560px) {
-  :where(html:not(.pdf-mode)) .education li {
+  :where(body > .layout) .education li {
     grid-template-columns: auto 1fr;
   }
 
-  :where(html:not(.pdf-mode)) .education img {
+  :where(body > .layout) .education img {
     width: 36px;
     height: auto;
   }
 
-  :where(html:not(.pdf-mode)) .education-dates {
+  :where(body > .layout) .education-dates {
     font-size: 15px;
   }
 
-  :where(html:not(.pdf-mode)) .education p {
+  :where(body > .layout) .education p {
     grid-column: 1 / -1;
     margin-top: 3px;
   }
 
-  :where(html:not(.pdf-mode)) .footer {
+  :where(body > .layout) .footer {
     font-size: 13px;
   }
 }
@@ -706,27 +706,41 @@ dialog > .dialog-close:hover {
   }
 }
 
-/* Desktop PDF. Apply the same rules during measurement and printing. */
-@page { size: 1300px 1600px; margin: 0; }
-
-html.pdf-mode {
-  width: 1300px;
-  print-color-adjust: exact;
-  -webkit-print-color-adjust: exact;
+/* The print copy is clipped to a zero-size fixed box on screen.
+   No print class, width or positioning is applied to the live layout. */
+.pdf-copy {
+  --nav-height: 66px;
+  --anchor-offset: calc(var(--nav-height) + 24px);
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  contain: strict;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
 }
-.pdf-mode .layout {
+.pdf-copy .layout {
   width: 1172px;
   margin-inline: auto;
+  padding-block: 39px 57px;
 }
-.pdf-mode .profile,
-.pdf-mode .section-nav { position: static; }
-.pdf-mode .publication-teaser canvas,
-.pdf-mode dialog { display: none; }
-.pdf-mode .publication-teaser canvas + img { opacity: 1; }
-/* Allow for the whitespace inside the navigation and copyright lines. */
-.pdf-mode .layout { padding-block: 39px 57px; }
-.pdf-mode .profile { position: relative; top: auto; left: var(--profile-shift, 0px); }
-.pdf-mode .footer { padding-bottom: 0; }
+.pdf-copy .section-nav { position: static; }
+.pdf-copy .profile { position: relative; top: auto; left: var(--profile-shift, 0px); }
+.pdf-copy .footer { padding-bottom: 0; }
+.pdf-copy .publication-teaser img { opacity: 1; }
+
 @media print {
-  dialog::backdrop { display: none; }
+  body:has(> .pdf-copy) > .layout, dialog, dialog::backdrop { display: none; }
+  body:has(> .pdf-copy) { padding: 0 !important; overflow: visible !important; }
+  .pdf-copy {
+    position: static;
+    width: 1300px;
+    height: auto;
+    contain: none;
+    overflow: visible;
+    visibility: visible;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
