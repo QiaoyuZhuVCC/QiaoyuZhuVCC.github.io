@@ -174,20 +174,12 @@ document.getElementById("copy-button").addEventListener("click", async () => {
 // Measure and print a separate copy. Leave the live page, scroll and links intact.
 (() => {
   const layout = document.querySelector("body > .layout");
-  const copy = document.createElement("div");
-  copy.className = "pdf-copy";
-  const paper = document.createElement("style");
-  paper.media = "print";
-
-  function cleanup() {
-    copy.remove();
-    copy.replaceChildren();
-    paper.remove();
-  }
-
-  window.addEventListener("beforeprint", () => {
-    cleanup();
-    const sheet = layout.cloneNode(true);
+  function prepare(doc) {
+    const copy = doc.createElement("div");
+    copy.className = "pdf-copy";
+    const paper = doc.createElement("style");
+    paper.media = "print";
+    const sheet = doc.importNode(layout, true);
     for (const el of sheet.querySelectorAll("[id]")) el.id = "pdf-" + el.id;
     for (const el of sheet.querySelectorAll("[aria-labelledby]")) {
       el.setAttribute("aria-labelledby", el.getAttribute("aria-labelledby")
@@ -197,19 +189,85 @@ document.getElementById("copy-button").addEventListener("click", async () => {
     for (const canvas of sheet.querySelectorAll(".publication-teaser canvas")) canvas.remove();
     for (const image of sheet.querySelectorAll("img")) image.loading = "eager";
     copy.append(sheet);
-    document.body.append(copy);
+    doc.body.append(copy);
 
-    // Align the widest profile line to the left margin using the current font.
-    const profile = sheet.querySelector(".profile");
-    const range = document.createRange();
-    range.selectNodeContents(profile.querySelector("div"));
-    const lines = [...range.getClientRects()].filter(r => r.width > 0 && r.width < profile.clientWidth);
-    const left = Math.min(profile.querySelector(".portrait").getBoundingClientRect().left,
-      ...lines.map(r => r.left));
-    sheet.style.setProperty("--profile-shift", Math.round(sheet.getBoundingClientRect().left - left) + "px");
-    const height = Math.ceil(sheet.getBoundingClientRect().height) + 1;
-    paper.textContent = `@page { size: 1300px ${height}px; margin: 0; }`;
-    document.head.append(paper);
+    function measure() {
+      // Align the widest profile line to the left margin using the current font.
+      const profile = sheet.querySelector(".profile");
+      const range = doc.createRange();
+      range.selectNodeContents(profile.querySelector("div"));
+      const lines = [...range.getClientRects()].filter(r => r.width > 0 && r.width < profile.clientWidth);
+      const left = Math.min(profile.querySelector(".portrait").getBoundingClientRect().left,
+        ...lines.map(r => r.left));
+      sheet.style.setProperty("--profile-shift", Math.round(sheet.getBoundingClientRect().left - left) + "px");
+      const height = Math.ceil(sheet.getBoundingClientRect().height) + 1;
+      paper.textContent = `@page { size: 1300px ${height}px; margin: 0; }`;
+    }
+    measure();
+    doc.head.append(paper);
+    return { measure, remove() { copy.remove(); paper.remove(); } };
+  }
+
+  // Browser menu printing cannot be redirected by a page.
+  let removeCopy;
+  window.addEventListener("beforeprint", () => {
+    removeCopy?.();
+    removeCopy = prepare(document).remove;
   });
-  window.addEventListener("afterprint", cleanup);
+  window.addEventListener("afterprint", () => {
+    removeCopy?.();
+    removeCopy = null;
+  });
+
+  // Keyboard printing uses a separate document. Never focus it or scroll the host.
+  let frame;
+  async function printSeparately() {
+    if (frame) return;
+    const host = document.createElement("iframe");
+    frame = host;
+    host.className = "print-frame";
+    host.tabIndex = -1;
+    host.setAttribute("aria-hidden", "true");
+    document.body.append(host);
+    const win = host.contentWindow;
+    const doc = win.document;
+    function close() {
+      host.remove();
+      if (frame === host) frame = null;
+    }
+    try {
+      doc.title = document.title;
+      doc.documentElement.lang = document.documentElement.lang;
+      const css = doc.createElement("link");
+      css.rel = "stylesheet";
+      css.href = document.querySelector('link[rel="stylesheet"][href*="site.css"]').href;
+      await new Promise((resolve, reject) => {
+        css.onload = resolve;
+        css.onerror = reject;
+        doc.head.append(css);
+      });
+      const sheet = prepare(doc);
+      await Promise.all([...doc.images].map(image => image.complete ? null :
+        new Promise(resolve => {
+          image.addEventListener("load", resolve, {once: true});
+          image.addEventListener("error", resolve, {once: true});
+        })));
+      await doc.fonts.ready;
+      // Measure again if the image dimensions or fonts changed during loading.
+      sheet.measure();
+      win.addEventListener("afterprint", () => setTimeout(close, 0), {once: true});
+      win.print();
+    } catch (error) {
+      close();
+      console.warn("Separate printing unavailable", error);
+      window.print();
+    }
+  }
+
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.altKey || event.shiftKey ||
+        !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "p") return;
+    event.preventDefault();
+    if (!event.repeat) printSeparately();
+  });
 })();
