@@ -91,36 +91,6 @@ for (const dialog of document.querySelectorAll("dialog")) {
   });
 }
 
-function cacheFigureRender(image) {
-  if (!image.naturalWidth) return;
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d");
-  if (!context) return;
-
-  canvas.setAttribute("aria-hidden", "true");
-  function draw() {
-    const width = image.clientWidth * window.devicePixelRatio;
-    if (!width || (canvas.isConnected && width <= canvas.width)) return;
-    canvas.width = Math.min(image.naturalWidth, Math.ceil(Math.max(4 * image.clientWidth, 2 * width)));
-    canvas.height = Math.round(canvas.width * image.naturalHeight / image.naturalWidth);
-    context.imageSmoothingQuality = "high";
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    if (!canvas.isConnected) image.before(canvas);
-  }
-
-  draw();
-  window.addEventListener("resize", draw);
-  canvas.addEventListener("contextlost", () => {
-    window.removeEventListener("resize", draw);
-    canvas.remove();
-  });
-}
-
-for (const image of document.querySelectorAll("img[data-cache-render]")) {
-  if (image.complete) cacheFigureRender(image);
-  else image.addEventListener("load", () => cacheFigureRender(image), { once: true });
-}
-
 const imagePreview = document.getElementById("image-modal-content");
 
 for (const link of document.querySelectorAll(".publication-teaser")) {
@@ -171,7 +141,6 @@ document.getElementById("copy-button").addEventListener("click", async () => {
   copyStatus.textContent = "Copied!";
 });
 
-// Measure and print a separate copy. Leave the live page, scroll and links intact.
 (() => {
   const layout = document.querySelector("body > .layout");
   function prepare(doc) {
@@ -186,13 +155,11 @@ document.getElementById("copy-button").addEventListener("click", async () => {
         .split(/\s+/).map(id => "pdf-" + id).join(" "));
     }
     for (const a of sheet.querySelectorAll("a[href]")) a.removeAttribute("href");
-    for (const canvas of sheet.querySelectorAll(".publication-teaser canvas")) canvas.remove();
     for (const image of sheet.querySelectorAll("img")) image.loading = "eager";
     copy.append(sheet);
     doc.body.append(copy);
 
     function measure() {
-      // Align the widest profile line to the left margin using the current font.
       const profile = sheet.querySelector(".profile");
       const range = doc.createRange();
       range.selectNodeContents(profile.querySelector("div"));
@@ -207,8 +174,7 @@ document.getElementById("copy-button").addEventListener("click", async () => {
     doc.head.append(paper);
     return { measure, remove() { copy.remove(); paper.remove(); } };
   }
-
-  // Browser menu printing cannot be redirected by a page.
+  
   let removeCopy;
   window.addEventListener("beforeprint", () => {
     removeCopy?.();
@@ -219,7 +185,6 @@ document.getElementById("copy-button").addEventListener("click", async () => {
     removeCopy = null;
   });
 
-  // Keyboard printing uses a separate document. Never focus it or scroll the host.
   let frame;
   async function printSeparately() {
     if (frame) return;
@@ -253,7 +218,6 @@ document.getElementById("copy-button").addEventListener("click", async () => {
           image.addEventListener("error", resolve, {once: true});
         })));
       await doc.fonts.ready;
-      // Measure again if the image dimensions or fonts changed during loading.
       sheet.measure();
       win.addEventListener("afterprint", () => setTimeout(close, 0), {once: true});
       win.print();
