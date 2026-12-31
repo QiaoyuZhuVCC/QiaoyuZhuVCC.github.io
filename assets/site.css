@@ -268,8 +268,7 @@ section + section h2::after {
   cursor: zoom-in;
 }
 
-.publication-teaser img,
-.publication-teaser canvas {
+.publication-teaser img {
   width: 100%;
   height: auto;
   max-height: 100%;
@@ -277,15 +276,6 @@ section + section h2::after {
   border-radius: 4px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, .08);
   background: #fff;
-}
-
-.publication-teaser canvas {
-  position: absolute;
-  pointer-events: none;
-}
-
-.publication-teaser canvas + img {
-  opacity: 0;
 }
 
 .publication-content {
@@ -728,7 +718,6 @@ dialog > .dialog-close:hover {
 .pdf-copy .section-nav { position: static; }
 .pdf-copy .profile { position: relative; top: auto; left: var(--profile-shift, 0px); }
 .pdf-copy .footer { padding-bottom: 0; }
-.pdf-copy .publication-teaser img { opacity: 1; }
 
 @media print {
   body:has(> .pdf-copy) > .layout, dialog, dialog::backdrop { display: none; }
